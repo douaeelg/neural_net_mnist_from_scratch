@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lire un chiffre avec NumPy</title>
+<meta name="description" content="Un réseau de neurones codé à la main avec NumPy reconnaît les chiffres que vous dessinez, directement dans le navigateur.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%23f3a08c'/><rect x='6' y='4' width='20' height='24' fill='white'/><path d='M12 11q4-4 7 0t-7 11h9' fill='none' stroke='%2317245c' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bande formulaire">
+  <h1>Écrivez un chiffre, le réseau le lit</h1>
+  <p>Un réseau de neurones codé à la main avec NumPy, sans PyTorch ni TensorFlow. Il tourne ici dans votre navigateur : votre dessin n'est envoyé nulle part.</p>
+
+  <div class="essai">
+    <div class="case">
+      <canvas id="dessin" width="280" height="280" aria-label="Zone de dessin : écrivez un chiffre de 0 à 9"></canvas>
+      <span id="invite">Dessinez ici, à la souris ou au doigt</span>
+    </div>
+    <div class="reponse">
+      <div class="lu" aria-live="polite"><span>Chiffre lu</span><strong id="chiffre">?</strong><span id="confiance"></span></div>
+      <div id="barres"></div>
+    </div>
+  </div>
+
+  <div class="outils">
+    <button id="effacer" class="plein">Effacer</button>
+    <span>ou essayez un exemple de MNIST :</span>
+    <div id="exemples"></div>
+  </div>
+</header>
+
+<section class="bande">
+  <h2>Ce que voit chaque couche</h2>
+  <p>Votre dessin est recadré, réduit à 28 × 28 pixels et centré, comme les images d'entraînement. Il traverse ensuite deux couches cachées. Un carré bien marqué est un neurone très actif ; un carré vide est un neurone éteint par ReLU.</p>
+  <div class="couches">
+    <figure><canvas id="entree" width="28" height="28"></canvas><figcaption><b>784 pixels</b>L'image d'entrée</figcaption></figure>
+    <figure><canvas id="cachee1"></canvas><figcaption><b id="n1"></b>Première couche cachée</figcaption></figure>
+    <figure><canvas id="cachee2"></canvas><figcaption><b id="n2"></b>Deuxième couche cachée</figcaption></figure>
+  </div>
+</section>
+
+<section class="bande norme">
+  <h2>La norme choisie change l'apprentissage</h2>
+  <p>À chaque étape, on cherche le pas de longueur 1 qui fait le plus baisser le coût. Le résultat dépend de la façon de mesurer cette longueur. Précision en validation pour six normes, avec le même réseau :</p>
+  <div id="normes"></div>
+  <p class="note">Essai court : couches 128 et 256, 10 000 images, 2 époques, une seule graine, meilleur pas parmi cinq pour chaque norme. Un écart d'un point peut venir du hasard.</p>
+</section>
+
+<section class="bande">
+  <h2>Le modèle de cette page</h2>
+  <dl>
+    <div><dt id="precision"></dt><dd>de bonnes réponses sur les 10 000 images de test</dd></div>
+    <div><dt id="nbparams"></dt><dd>poids et biais appris</dd></div>
+    <div><dt>50 000</dt><dd>images d'entraînement</dd></div>
+  </dl>
+  <h3>Codé à la main</h3>
+  <p>Propagation avant, entropie croisée, rétropropagation, directions de descente et règles de pas sont écrites avec NumPy. Chaque gradient est comparé à un calcul numérique par les tests du projet.</p>
+  <h3>Ses limites</h3>
+  <p>Le réseau répond toujours par un chiffre, même devant une lettre ou un gribouillis. Il peut aussi se tromper davantage sur un dessin à la souris que sur les images de MNIST, écrites au stylo puis numérisées.</p>
+  <p><a class="lien" href="https://github.com/douaeelg/neural_net_mnist_from_scratch">Voir le code sur GitHub</a></p>
+</section>
+
+<footer class="bande formulaire">Projet de <a href="https://github.com/douaeelg">douaeelg</a>. Données : MNIST.</footer>
+
+<script src="modele.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

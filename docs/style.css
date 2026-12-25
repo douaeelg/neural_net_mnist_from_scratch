@@ -1,0 +1,74 @@
+/* Couleurs d'un formulaire papier : fond saumon, cases blanches, encre bleue */
+:root {
+  color-scheme: light dark;
+  --fond: light-dark(#ffffff, #14182e);
+  --encre: light-dark(#17245c, #edf0ff);
+  --doux: light-dark(#4a5484, #b6bee6);
+  --saumon: light-dark(#f3a08c, #6e2f25);
+  --pale: light-dark(#fde6df, #2b2038);
+  --stylo: light-dark(#1f45d1, #8fa6ff);
+  --vide: light-dark(#e4e8f7, #262c4c);
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 17px/1.55 Archivo, system-ui, sans-serif; }
+.bande { padding: clamp(28px, 4.5vw, 60px) max(18px, calc((100vw - 1080px) / 2)); }
+.formulaire { background: var(--saumon); }
+.norme { background: var(--pale); }
+h1, h2 { font-weight: 800; line-height: 1.06; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; }
+h1 { font-size: clamp(32px, 5.4vw, 50px); }
+h2 { font-size: clamp(27px, 3.8vw, 36px); }
+h3 { font-size: 20px; margin: 26px 0 4px; }
+p { max-width: 68ch; margin: 0 0 14px; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--stylo); outline-offset: 3px; }
+
+/* Zone d'essai */
+.essai { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center; margin: 24px 0 20px; }
+.case { position: relative; aspect-ratio: 1; background: #fff; border: 3px solid #17245c; }
+.case canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+#invite { position: absolute; inset: auto 12px 14px; text-align: center; color: #4a5484; font-size: 15px; pointer-events: none; }
+.reponse { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); align-items: center; }
+.lu { display: grid; justify-items: center; width: 124px; text-align: center; font-size: 15px; }
+.lu strong { font-size: 136px; line-height: 1; font-weight: 800; }
+#confiance { min-height: 3.1em; }
+.barre { display: grid; grid-template-columns: 18px minmax(0, 1fr) 72px; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; line-height: 30px; }
+.barre i { display: block; height: 16px; background: light-dark(#ffffff80, #00000040); }
+.barre i::before { content: ""; display: block; height: 100%; width: var(--v, 0%); background: var(--encre); transition: width .15s; }
+.barre.max { font-weight: 800; }
+.barre span:last-child { text-align: right; white-space: nowrap; }
+.outils { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+button { font: 600 16px Archivo, system-ui, sans-serif; min-height: 44px; cursor: pointer; border: 2px solid #17245c; background: #fff; color: #17245c; }
+button.plein { background: #17245c; color: #fff; padding: 0 22px; }
+#exemples { display: flex; flex-wrap: wrap; gap: 6px; }
+#exemples button { width: 44px; padding: 2px; }
+#exemples canvas { width: 100%; display: block; }
+
+/* Couches */
+.couches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 3vw, 36px); margin-top: 24px; align-items: start; }
+figure { margin: 0; }
+figure canvas { width: 100%; display: block; image-rendering: pixelated; background: var(--vide); }
+figcaption { margin-top: 10px; font-size: 15px; color: var(--doux); }
+figcaption b { display: block; font-size: 19px; color: var(--encre); }
+
+/* Normes */
+.nligne { display: grid; grid-template-columns: 92px minmax(0, 1fr) 66px; gap: 14px; align-items: center; min-height: 42px; }
+.nligne i { height: 24px; width: var(--v); background: var(--doux); }
+.nligne.max { font-weight: 800; }
+.nligne.max i { background: var(--stylo); }
+.nligne span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.note { font-size: 15px; color: var(--doux); margin: 14px 0 0; }
+
+/* Modèle */
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px; margin: 20px 0 8px; }
+dt { font-size: clamp(34px, 5vw, 46px); font-weight: 800; line-height: 1.1; }
+dd { margin: 0; color: var(--doux); }
+.lien { display: inline-block; margin-top: 14px; padding: 11px 22px; background: var(--encre); color: var(--fond); font-weight: 600; text-decoration: none; }
+footer.bande { padding-block: 24px; }
+
+@media (max-width: 700px) {
+  .essai { grid-template-columns: minmax(0, 1fr); }
+  .case { width: min(100%, 360px); margin: 0 auto; }
+  .lu { width: 104px; }
+  .lu strong { font-size: 112px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
