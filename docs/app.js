@@ -6,6 +6,8 @@ const pct = (v) => v > 0.999 ? "> 99,9 %" : (100 * v).toLocaleString("fr-FR", { 
 
 // ---------------------------------------------------------------- Réseau
 
+let MODELE = null;   // rempli par demarrer()
+
 /** Z = A W + b pour une seule image. */
 function lineaire(A, W, b) {
   const Z = b.slice();
@@ -98,6 +100,7 @@ let imageCourante = null;
 
 function afficher(image) {
   imageCourante = image;
+  if (!MODELE) return;
   const t = MODELE.tailles, vide = !image;
   const r = vide ? { probas: Array(10).fill(0), cachees: t.slice(1, -1).map((n) => Array(n).fill(0)) } : forward(image);
   const max = Math.max(...r.probas), k = r.probas.indexOf(max);
@@ -178,24 +181,48 @@ function montrerExemple(k) {
 
 $("barres").innerHTML = Array.from({ length: 10 }, (_, k) => `<div class="barre"><span>${k}</span><i></i><span></span></div>`).join("");
 
-MODELE.exemples.forEach((ex, k) => {
-  const b = document.createElement("button"), c = document.createElement("canvas");
-  b.type = "button"; b.setAttribute("aria-label", `Exemple : un ${k}`);
-  peindre(c, ex.map((v) => v / 255), 28, [23, 36, 92]);
-  b.append(c); b.addEventListener("click", () => montrerExemple(k));
-  $("exemples").append(b);
-});
-
 // Résultats de : python compare.py normes --couches 128 256
 const NORMES = [["Spectrale", 0.9563], ["L∞", 0.9065], ["L3", 0.8925], ["L2", 0.8764], ["L1.5", 0.8373], ["L1", 0.3117]];
 $("normes").innerHTML = NORMES.map(([nom, v], i) =>
   `<div class="nligne${i ? "" : " max"}"><span>${nom}</span><i style="--v:${100 * v}%"></i><span>${pct(v)}</span></div>`).join("");
 
-const T = MODELE.tailles;
-$("n1").textContent = `${T[1]} neurones`;
-$("n2").textContent = `${T[2]} neurones`;
-$("precision").textContent = (100 * MODELE.precision_test).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " %";
-$("nbparams").textContent = T.slice(1).reduce((s, n, l) => s + (T[l] + 1) * n, 0).toLocaleString("fr-FR");
+async function lireJson(fichier) {
+  const r = await fetch(fichier);
+  if (!r.ok) throw new Error(`${fichier} : ${r.status}`);
+  return r.json();
+}
+
+function presenterModele() {
+  const T = MODELE.tailles;
+  $("n1").textContent = `${T[1]} neurones`;
+  $("n2").textContent = `${T[2]} neurones`;
+  $("precision").textContent = (100 * MODELE.precision_test).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " %";
+  $("nbparams").textContent = T.slice(1).reduce((s, n, l) => s + (T[l] + 1) * n, 0).toLocaleString("fr-FR");
+  MODELE.exemples.forEach((ex, k) => {
+    const b = document.createElement("button"), c = document.createElement("canvas");
+    b.type = "button"; b.setAttribute("aria-label", `Exemple : un ${k}`);
+    peindre(c, ex.map((v) => v / 255), 28, [23, 36, 92]);
+    b.append(c); b.addEventListener("click", () => montrerExemple(k));
+    $("exemples").append(b);
+  });
+}
+
+async function demarrer() {
+  try {
+    // modele.json = [W1, b1, W2, b2, ...], écrit par exporter.py
+    const [params, infos] = await Promise.all([lireJson("modele.json"), lireJson("infos.json")]);
+    const tailles = [params[0].length, ...params.filter((_, i) => i % 2).map((b) => b.length)];
+    MODELE = { params, tailles, ...infos };
+  } catch (e) {
+    console.error(e);
+    $("etat").textContent = "Le modèle n'a pas pu être chargé. En local, lancez « python -m http.server » dans ce dossier, puis ouvrez http://localhost:8000.";
+    return;
+  }
+  $("etat").hidden = true;
+  presenterModele();
+  if ($("invite").hidden) lireDessin();   // un dessin a commencé pendant le chargement
+  else montrerExemple(2);
+}
 
 sombre.addEventListener("change", () => afficher(imageCourante));
-montrerExemple(2);
+demarrer();

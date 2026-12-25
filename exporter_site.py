@@ -1,5 +1,5 @@
 """
-Exporte un modèle entraîné vers la page web (docs/modele.js).
+Exporte un modèle entraîné vers la page web (docs/modele.json et docs/infos.json).
 
     python exporter_site.py                    utilise best.npz
     python exporter_site.py --modele autre.npz
@@ -15,8 +15,13 @@ from utils.entrainement import precision
 from utils.sauvegarde import charger_modele
 
 
+def ecrire(chemin, contenu):
+    with open(chemin, "w", encoding="utf-8") as f:
+        json.dump(contenu, f, separators=(",", ":"))
+
+
 def main():
-    a = argparse.ArgumentParser(description="Export du modèle vers docs/modele.js")
+    a = argparse.ArgumentParser(description="Export du modèle vers docs/modele.json")
     a.add_argument("--modele", default="best.npz")
     o = a.parse_args()
 
@@ -27,15 +32,13 @@ def main():
     X, Y = charger_mnist(c.CHEMIN_MNIST, 1, c.N_VALIDATION)["test"]
     # Le premier exemple de test de chaque chiffre, de 0 à 9
     exemples = [int(np.argmax(Y[:, k])) for k in range(10)]
-    contenu = {
-        "tailles": [params[0].shape[0]] + [w.shape[0] for w in params[1::2]],
-        "precision_test": round(precision(params, X, Y), 4),
-        "params": [np.round(w, 4).tolist() for w in params],
+    test = precision(params, X, Y)
+    ecrire("docs/modele.json", [np.round(w, 4).tolist() for w in params])
+    ecrire("docs/infos.json", {
+        "precision_test": round(test, 4),
         "exemples": [np.round(X[i] * 255).astype(int).tolist() for i in exemples],
-    }
-    with open("docs/modele.js", "w", encoding="utf-8") as f:
-        f.write("const MODELE = " + json.dumps(contenu, separators=(",", ":")) + ";\n")
-    print(f"docs/modele.js créé, précision test = {contenu['precision_test']:.4f}")
+    })
+    print(f"docs/modele.json créé, précision test = {test:.4f}")
 
 
 if __name__ == "__main__":
